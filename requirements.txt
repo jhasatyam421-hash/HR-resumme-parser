@@ -1,0 +1,8 @@
+pdfplumber>=0.11
+spacy>=3.8
+sentence-transformers>=3.4
+faiss-cpu>=1.9
+numpy>=1.26
+requests>=2.32
+streamlit>=1.41
+pytest>=8.3
