@@ -61,9 +61,14 @@ To request the optional one-file build:
 
 ```powershell
 $env:HRASSISTANT_ONEFILE = "1"
-python -m PyInstaller --noconfirm build.spec
+python -m PyInstaller --noconfirm --distpath . build.spec
 Remove-Item Env:\HRASSISTANT_ONEFILE
 ```
+
+This creates a standalone `HRAssistant.exe` in the repository root. It can be
+copied and run from another folder; the first launch extracts its bundled
+runtime files to a temporary directory. The one-folder build requires keeping
+the `HRAssistant.exe` beside its `_internal` folder.
 
 The one-folder build is approximately **1.3 GB** on the tested CPU setup,
 primarily because it includes Torch, spaCy, and the embedding model. The first

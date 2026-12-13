@@ -16,6 +16,7 @@ ENV/
 htmlcov/
 build/
 dist/
+/HRAssistant.exe
 *.egg-info/
 
 .env
