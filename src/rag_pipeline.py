@@ -1,16 +1,12 @@
-"""Retrieve relevant policy chunks and ask a local Ollama model for an answer."""
+"""Retrieve relevant policy chunks and ask the configured local LLM for an answer."""
 
 from dataclasses import dataclass
 
-import requests
-
 from .config import (
     MIN_RELEVANCE_SCORE,
-    OLLAMA_BASE_URL,
-    OLLAMA_MODEL,
-    OLLAMA_TIMEOUT_SECONDS,
     TOP_K,
 )
+from .llm_backend import generate_text
 from .vector_store import ScoredChunk, VectorStore, search_vector_store
 
 
@@ -74,7 +70,7 @@ def _collect_sources(chunks: list[ScoredChunk]) -> list[RAGSource]:
 
 
 def answer_question(question: str, store: VectorStore) -> RAGResponse:
-    """Retrieve policy evidence and generate a cited answer with the configured Ollama model."""
+    """Retrieve policy evidence and generate a cited answer with the configured LLM."""
     if not question.strip():
         raise ValueError("Question cannot be empty.")
 
@@ -89,20 +85,7 @@ def answer_question(question: str, store: VectorStore) -> RAGResponse:
             sources=[],
         )
 
-    response = requests.post(
-        f"{OLLAMA_BASE_URL.rstrip('/')}/api/generate",
-        json={
-            "model": OLLAMA_MODEL,
-            "prompt": _build_prompt(question, relevant_chunks),
-            "stream": False,
-        },
-        timeout=OLLAMA_TIMEOUT_SECONDS,
-    )
-    response.raise_for_status()
-    payload = response.json()
-    answer = payload.get("response") if isinstance(payload, dict) else None
-    if not isinstance(answer, str) or not answer.strip():
-        raise RuntimeError("Ollama returned an empty or invalid response.")
+    answer = generate_text(_build_prompt(question, relevant_chunks))
 
     sources = _collect_sources(relevant_chunks)
     missing_citations = [
